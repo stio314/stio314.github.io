@@ -20,6 +20,7 @@ const toolbox = new Toolbox({
         fill: document.querySelector('.tool.fill'),
         replace: document.querySelector('.tool.replace'),
         colorpicker: document.querySelector('.tool.colorpicker'),
+        text: document.querySelector('.tool.text'),
     },
     toolDisplay: document.querySelector('.tool-display'),
 
@@ -44,6 +45,10 @@ const toolbox = new Toolbox({
     primaryColorInput: document.querySelector('.color-input.primary'),
     secondaryColorInput: document.querySelector('.color-input.secondary'),
     swapColors: document.querySelector('.swap-colors'),
+
+    textSettings: document.querySelector('.text-settings'),
+    textFont: document.querySelector('.text-font'),
+    textSize: document.querySelector('.text-size'),
 })
 
 paint.messageBroadcaster.addReceiver(toolbox.messageReceiver)
@@ -59,6 +64,10 @@ paint.setupDefaults({
 
     minBrushSize: parseInt(toolbox.elements.brushSize.getAttribute('min')),
     maxBrushSize: parseInt(toolbox.elements.brushSize.getAttribute('max')),
+})
+paint.textInput.setupDefaults({
+    font: 'monospace',
+    size: 18,
 })
 
 if (isSafari) {
@@ -98,6 +107,9 @@ if (isSafari) {
 // setTimeout(() => paint.scaleCanvasAroundPoint(3.5, [100, 100]), 1350)
 // setTimeout(() => paint.scaleCanvasAroundPivotPoint(1, [200, 100]), 1550)
 // setTimeout(() => paint.scaleCanvasAroundPivotPoint(3, [200, 100]), 1750)
+
+// paint.canvas.drawText([10, 10], 12, [255, 0, 0], 'Times New Roman', 'hi hi test\ntest\n\ntest')
+// paint.canvas.updateCanvas()
 
 // app scaling
 

@@ -1,6 +1,7 @@
 import { mobileDebugLog } from './util.js'
 
 const NOTIFY_LOGGING = false
+const NOTIFY_LOGGING_BLACKLIST = ['pointerMove', 'pointerDown', 'pointerUp']
 
 export class EventHandler {
     constructor(parent, parentName) {
@@ -9,7 +10,7 @@ export class EventHandler {
         this.parentName = parentName
 
         this.parent.onNotify = (entity, event) => {
-            if (NOTIFY_LOGGING) {
+            if (NOTIFY_LOGGING && !NOTIFY_LOGGING_BLACKLIST.includes(event.which)) {
                 console.log(
                     this.parentName || this.parent,
                     'notified of event: ',

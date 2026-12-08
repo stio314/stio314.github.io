@@ -1,5 +1,6 @@
 :root {
     --bar-default-color: rgb(230, 230, 230);
+    --bar-darkened-color: color-mix(in oklab, var(--bar-default-color) 75%, #000 25%);
     --button-default-color: rgb(154, 221, 226);
     --button-active-color: rgb(115, 115, 255);
 }
@@ -68,9 +69,23 @@ main {
     position: relative;
 }
 
+.toolbar-overlay {
+    position: absolute;
+    background: var(--bar-darkened-color);
+
+    display: flex;
+
+    padding: 5px;
+    gap: 5px;
+
+    &.hidden {
+        display: none;
+    }
+}
+
 .separator {
     height: 50px;
-    border: 1px solid color-mix(in oklab, var(--bar-default-color) 75%, #000 25%);
+    border: 1px solid var(--bar-darkened-color);
     /* background: color-mix(in oklab, var(--bar-default-color) 75%, #000 25%); */
     /* background: #000; */
 
@@ -150,11 +165,12 @@ main {
     flex-wrap: wrap;
 
     button {
-        width: 45px;
+        width: 30px;
         height: auto;
         aspect-ratio: 2 / 1;
 
         padding: 5px;
+        gap: 2px;
 
         svg {
             height: 1.25em;
@@ -353,6 +369,18 @@ main {
     }
 }
 
+.text-settings {    
+    left: 200px;
+    
+    select, input {
+        padding: 2px;
+    }
+
+    .text-size {
+        width: 50px;
+    }
+}
+
 /* canvas */
 .canvas-container {
     position: relative;
@@ -405,6 +433,66 @@ canvas {
     box-sizing: border-box;
 
     mix-blend-mode: difference;
+
+    &.hidden {
+        display: none;
+    }
+}
+
+.text-input-widget {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    .text-input-element {
+        resize: both;
+        overflow: hidden;
+
+        -webkit-user-select: text;
+        user-select: text;
+
+        white-space: pre-wrap;
+        
+        display: block;
+        touch-action: pan-x pan-y;
+
+        outline: 1px dashed var(--bar-darkened-color);
+    }
+
+    .floaters {
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        padding: 3px;
+        gap: 3px;
+    }
+    .floater {
+        width: 20px;
+        height: 20px;
+
+        background: var(--bar-default-color);
+        border: 1px solid var(--bar-darkened-color);
+        padding: 5px;
+
+        border-radius: 50%;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        svg {
+            width: 1.5em;
+            vertical-align: -0.125em;
+
+            overflow: visible;
+        }
+    }
+    .drag-handle {
+        cursor: move;
+    }
 
     &.hidden {
         display: none;

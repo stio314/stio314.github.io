@@ -101,20 +101,26 @@ class ToolboxKeyboardHandler {
         this.shiftDown = false
 
         this.messageBroadcaster = messageBroadcaster
+        this.isInputtingText = false
 
         window.addEventListener('keydown', (e) => this.handleKeyDown(e))
         window.addEventListener('keyup', (e) => this.handleKeyUp(e))
     }
 
-    reservedKeys = ['Control', 'Shift', 'b', 'f', 'r', 'i', '[', ']', 'x', 'z', 'y', 'Z', '=', '-']
+    reservedKeys = ['Control', 'Shift', 'b', 'f', 'r', 'i', '[', ']', 'x', 'z', 'y', 'Z', 't', '=', '-']
     reservedCodes = ['KeyB', 'KeyF', 'KeyR', 'KeyI', 'BracketLeft', 'BracketRight', 'KeyX', 'KeyZ', 'KeyY', 'Equal', 'Minus']
+
+    handlerBypassClasses = ['submission-text', 'text-input-element']
 
     handleKeyDown(event) {
         // if (event.code != 'Tab' && event.code != 'Enter') event.preventDefault()
-        if (document.activeElement.classList.contains('submission-text')) return
+        // console.log(document.activeElement)
+        for (let className of this.handlerBypassClasses) {
+            if (document.activeElement.classList.contains(className)) return
+        }
         if (this.reservedCodes.includes(event.code) || this.reservedKeys.includes(event.key)) event.preventDefault()
 
-        console.log(event.key)
+        // console.log(event.key)
 
         if (event.key === 'Control') this.ctrlDown = true
         if (event.key === 'Shift') this.shiftDown = true
@@ -127,6 +133,8 @@ class ToolboxKeyboardHandler {
             this.messageBroadcaster.notify(this, new Event('userChangedTool', { tool: 'replace' }))
         if (event.key === 'i')
             this.messageBroadcaster.notify(this, new Event('userChangedTool', { tool: 'colorpicker' }))
+        if (event.key === 't')
+            this.messageBroadcaster.notify(this, new Event('userChangedTool', { tool: 'text' }))
 
         if (event.key === '[')             
             this.messageBroadcaster.notify(this, new Event('userRequestedBrushSizeSubtract', {}))
@@ -188,6 +196,24 @@ export class Toolbox {
             this.elements.secondaryColorDisplay.style.backgroundColor = rgbToHex(...event.args.color)
             this.elements.secondaryColorInput.value = rgbToHex(...event.args.color)
         })
+
+        this.eventHandler.add('startTextInput', (_, event) => {
+            console.log('toolbox start input')
+            this.elements.textSettings.classList.remove('hidden')
+            this.keyboardHandler.isInputtingText = true
+        })
+        this.eventHandler.add('finalizeTextInput', (_, event) => {
+            console.log('toolbox finalize input')
+            this.elements.textSettings.classList.add('hidden')
+            this.keyboardHandler.isInputtingText = false
+        })
+
+        this.eventHandler.add('textFontChanged', (_, event) => {
+            this.elements.textFont.value = event.args.font
+        })
+        this.eventHandler.add('textSizeChanged', (_, event) => {
+            this.elements.textSize.value = event.args.size
+        })
     }
 
     constructor(elements) {
@@ -220,6 +246,10 @@ export class Toolbox {
         this.elements.primaryColorInput = elements.primaryColorInput // primary color input
         this.elements.secondaryColorInput = elements.secondaryColorInput // secondary color input
         this.elements.swapColors = elements.swapColors // color swap button
+
+        this.elements.textSettings = elements.textSettings
+        this.elements.textFont = elements.textFont
+        this.elements.textSize = elements.textSize
 
         this.eventHandler = new EventHandler(this, 'Toolbox')
         this.addEventHandlers()
@@ -417,11 +447,27 @@ export class Toolbox {
         // })
     }
 
+    setupFontUserInteractions() {
+        this.elements.textFont.addEventListener('change', () => {
+            this.messageBroadcaster.notify(
+                this,
+                new Event('userChangedTextFont', { font: this.elements.textFont.value })
+            )
+        })
+        this.elements.textSize.addEventListener('change', () => {
+            this.messageBroadcaster.notify(
+                this,
+                new Event('userChangedTextSize', { size: parseInt(this.elements.textSize.value) })
+            )
+        })
+    }
+
     setupUserInteractions() {
         this.setupFullscreenUserInteractions()
         this.setupToolUserInteractions()
         this.setupBrushSizeUserInteractions()
         this.setupEditUserInteractions()
         this.setupColorUserInteractions()
+        this.setupFontUserInteractions()
     }
 }

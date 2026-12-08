@@ -338,6 +338,26 @@ export class DrawingCanvas {
         }
     }
 
+    drawText(position, size, color, font, lines) {
+        const fontString = `${size}px ${font}`
+        const fillString = `rgb(${color[0]}, ${color[1]}, ${color[2]})`
+
+        this.ctx.font = fontString
+        this.ctx.fillStyle = fillString
+        this.ctx.textBaseline = 'alphabetic'
+
+        const measure = this.ctx.measureText('Mg')
+        const lineHeight = measure.fontBoundingBoxAscent + measure.fontBoundingBoxDescent
+        const halfLeading = (lineHeight - (measure.fontBoundingBoxAscent + measure.fontBoundingBoxDescent)) / 2
+        const firstBaseline = halfLeading + measure.fontBoundingBoxAscent
+
+        for (let i = 0; i < lines.length; i++) {
+            this.ctx.fillText(lines[i], position[0], position[1] + firstBaseline + lineHeight * i)
+        }
+
+        this.updateCanvasFromImageData(this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height))
+    }
+
     drawTestImage() {
         this.ctx.fillStyle = 'black'
 
@@ -365,7 +385,14 @@ class CanvasInputHandler {
     eventCache = [] // Thanks mozilla
 
     addEventHandlers() {
-        // unused
+        this.eventHandler.add('startTextInput', () => {
+            // console.log('start itext inpu')
+            this.isInputtingText = true
+        })
+        this.eventHandler.add('finalizeTextInput', () => {
+            // console.log('finalize itext inpu')
+            this.isInputtingText = false
+        })
     }
 
     constructor(canvas, canvasContainer) {
@@ -381,6 +408,7 @@ class CanvasInputHandler {
         this.inTouchGesture = false
         this.inMousePanning = false
         this.inColorInput = false
+        this.isInputtingText = false
 
         this.spaceDown = false
 
@@ -487,7 +515,7 @@ class CanvasInputHandler {
 
         const upEvents = ['pointerup', 'pointercancel', 'lostpointercapture']
         for (let which of upEvents) {
-            window.addEventListener(which, (event) => {
+            window.addEventListener(which, (event) => {         
                 for (var i = 0; i < this.eventCache.length; i++) {
                     if (this.eventCache[i].pointerId == event.pointerId) {
                         this.eventCache.splice(i, 1)
@@ -561,7 +589,9 @@ class CanvasInputHandler {
             }
         })
 
+        // i dont even know if this does anything but im too scared to remove it at this point
         this.canvasContainer.addEventListener('touchstart', (event) => {
+            if (this.isInputtingText) return // cool janky fix
             event.preventDefault()
         })
     }

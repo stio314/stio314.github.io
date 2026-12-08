@@ -1,13 +1,13 @@
 import { DrawingCanvas } from './drawingcanvas.js'
 import { EventHandler } from './eventhandler.js'
 import { History } from './history.js'
+import { TextInput } from './textinput.js'
 import { Event, MessageBroadcaster, MessageReceiver } from './message.js'
 import { clamp, unlerp } from './util.js'
 
 // TODO: add eraser, save brush sizes for brush and eraser
-// TODO: make colorpicker constantly pick colors when holding pointer button
 
-function convertRawPositionToElementSpace(position, element) {
+export function convertRawPositionToElementSpace(position, element) {
     let rect = element.getBoundingClientRect()
 
     let x = unlerp(rect.x, rect.x + rect.width, position[0]) * 600
@@ -15,7 +15,7 @@ function convertRawPositionToElementSpace(position, element) {
 
     return [Math.floor(x), Math.floor(y)]
 }
-function convertEventPositionToElementSpace(event, element) {
+export function convertEventPositionToElementSpace(event, element) {
     let rect = element.getBoundingClientRect()
 
     // console.log(rect.x, rect.y, rect.width, rect.height)
@@ -32,12 +32,14 @@ export const PAINT_TOOLS = {
     fill: 'fill',
     replace: 'replace',
     colorpicker: 'colorpicker',
+    text: 'text'
 }
 export const PAINT_TOOL_NAMES = {
     brush: 'brush',
     fill: 'fill',
     replace: 'color replace',
     colorpicker: 'color picker',
+    text: 'text'
 }
 
 class BrushCursor {
@@ -47,11 +49,9 @@ class BrushCursor {
 
     handleToolChanged(tool) {
         switch (tool) {
-            case 'fill': {
-                this.disable()
-                break
-            }
-            case 'colorpicker': {
+            case 'fill':
+            case 'colorpicker':
+            case 'text': {
                 this.disable()
                 break
             }
@@ -124,6 +124,7 @@ export class Paint {
     cachedPrimaryColor = null // for mobile, saves primary color in case you start zooming with the colorpicker selected
 
     history = new History()
+    textInput = null
 
     minBrushSize = 1
     maxBrushSize = 100
@@ -131,6 +132,7 @@ export class Paint {
     isDrawing = false
     isManipulatingCanvas = false
     isColorpicking = { currently: false, which: null }
+    isInputtingText = false
 
     touchGestureInfo = {
         initialDistance: -1,
@@ -179,6 +181,10 @@ export class Paint {
                 this.setCursorStyle('crosshair')
                 break
             }
+            case 'text': {
+                this.setCursorStyle('text')
+                break
+            }
             default: {
                 this.setCursorStyle('auto')
             }
@@ -189,6 +195,7 @@ export class Paint {
         // ----------------- toolbox events
         this.eventHandler.add('userChangedTool', (_, event) => {
             this.currentTool = event.args.tool
+            if (this.isInputtingText) this.finalizeTextInput()
             this.stopDrawing()
         })
 
@@ -198,6 +205,7 @@ export class Paint {
 
         this.eventHandler.add('userChangedPrimaryColor', (_, event) => {
             this.currentPrimaryColor = event.args.color
+            this.textInput.currentColor = event.args.color
         })
         this.eventHandler.add('userChangedSecondaryColor', (_, event) => {
             this.currentSecondaryColor = event.args.color
@@ -264,6 +272,14 @@ export class Paint {
             this.scaleCanvasAroundMouse(100, fromCenter ? { x: 300, y: 200 } : this.mousePosition)
         })
 
+        // text styling
+        this.eventHandler.add('userChangedTextFont', (_, event) => {
+            this.textInput.currentFont = event.args.font
+        })
+        this.eventHandler.add('userChangedTextSize', (_, event) => {
+            this.textInput.currentSize = event.args.size
+        })
+
         // ----------------- canvas input handling
 
         // multitouch gesture start
@@ -324,6 +340,11 @@ export class Paint {
             const pEvent = event.args.event
             if (pEvent.pointerType === 'touch' && !pEvent.isPrimary) return
 
+            // // cancel all events if specified by element
+            // if (pEvent.target.closest('.cancel-pointer-events')) return
+            // cancel all events if inputting text
+            if (this.isInputtingText) return
+
             const mousePosition = this.getEventPositionInCanvasSpace(pEvent)
             this.brushCursor.handlePointerDown(pEvent, mousePosition)
 
@@ -375,6 +396,22 @@ export class Paint {
 
                     break
                 }
+                case 'text': {
+                    const pos = [mousePosition.x, mousePosition.y]
+                    // console.log(pos) 
+
+                    pEvent.preventDefault()
+                    
+                    this.textInput.currentPosition = pos
+                    this.startTextInput()
+                    // only auto focus textbox if on pc because its annoying otherwise
+                    if (pEvent.pointerType === 'mouse') this.textInput.focus()
+                    
+                    // this.canvas.drawText(pos, 24, [255, 0, 0], 'Arial', 'hi hi test\ntest\n\ntest')
+                    // this.canvas.updateCanvas()
+
+                    break                
+                }
                 default: {
                     throw new Error(`undefined behavior "pointerDown" on tool "${this.currentTool}"`)
                 }
@@ -387,6 +424,9 @@ export class Paint {
         this.eventHandler.add('pointerMove', (_, event) => {
             const pEvent = event.args.event
             if (pEvent.pointerType === 'touch' && !pEvent.isPrimary) return
+
+            // cancel all events if in text inputting mode
+            if (this.isInputtingText) return
 
             const mousePosition = this.getEventPositionInCanvasSpace(pEvent)
             this.mousePosition = mousePosition
@@ -447,6 +487,9 @@ export class Paint {
                     }
                     break
                 }
+                case 'text': {                    
+                    break                
+                }
                 default: {
                     throw new Error(`undefined behavior "pointerMove" on tool "${this.currentTool}"`)
                 }
@@ -459,6 +502,9 @@ export class Paint {
         this.eventHandler.add('pointerUp', (_, event) => {
             const pEvent = event.args.event
             if (pEvent.pointerType === 'touch' && !pEvent.isPrimary) return
+            
+            // cancel all events if in text inputting mode
+            if (this.isInputtingText) return
 
             this.brushCursor.handlePointerUp(pEvent, { x: null, y: null })
             this.previousMousePosition = { x: null, y: null }
@@ -478,6 +524,9 @@ export class Paint {
                 case 'colorpicker': {
                     this.stopColorpicking()
                     break
+                }
+                case 'text': {                    
+                    break                
                 }
                 default: {
                     throw new Error(`undefined behavior "pointerMove" on tool "${this.currentTool}"`)
@@ -500,7 +549,9 @@ export class Paint {
         this.messageReceiver = new MessageReceiver(this)
 
         this.canvas.inputHandler.messageBroadcaster.addReceiver(this.messageReceiver)
+        this.messageBroadcaster.addReceiver(this.canvas.inputHandler.messageReceiver)
 
+        this.textInput = new TextInput(this, this.messageBroadcaster)
         this.history.push(this.canvas.cloneRawImageData())
     }
 
@@ -630,6 +681,53 @@ export class Paint {
     stopColorpicking() {
         this.isColorpicking.currently = false
         this.isColorpicking.which = null
+    }
+
+    startTextInput() {        
+        this.isInputtingText = true  
+
+        this.textInput.show()   
+
+        this.messageBroadcaster.notify(
+            this,
+            new Event('startTextInput', {})
+        )
+    }
+    finalizeTextInput() {
+        this.isInputtingText = false
+
+        const lines = this.textInput.currentText
+
+        console.log(lines)
+
+        this.textInput.hide()    
+        
+        // cancel if text box was empty
+        if (lines === null) {
+            this.messageBroadcaster.notify(
+                this,
+                new Event('finalizeTextInput', {})
+            )
+            return
+        }
+        
+        this.history.confirm()
+        
+        this.canvas.drawText(
+            this.textInput.currentPosition,
+            this.textInput.currentSize,
+            this.textInput.currentColor,
+            this.textInput.currentFont,
+            lines
+        )
+        
+        this.history.push(this.canvas.cloneRawImageData())
+        this.canvas.updateCanvas()
+
+        this.messageBroadcaster.notify(
+            this,
+            new Event('finalizeTextInput', {})
+        )
     }
 
     startPanZoom(points) {
