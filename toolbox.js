@@ -107,7 +107,7 @@ class ToolboxKeyboardHandler {
         window.addEventListener('keyup', (e) => this.handleKeyUp(e))
     }
 
-    reservedKeys = ['Control', 'Shift', 'b', 'f', 'r', 'i', '[', ']', 'x', 'z', 'y', 'Z', 't', '=', '-']
+    reservedKeys = ['Control', 'Shift', 'b', 'f', 'e', 'r', 'i', '[', ']', 'x', 'z', 'y', 'Z', 't', '=', '-']
     reservedCodes = ['KeyB', 'KeyF', 'KeyR', 'KeyI', 'BracketLeft', 'BracketRight', 'KeyX', 'KeyZ', 'KeyY', 'Equal', 'Minus']
 
     handlerBypassClasses = ['submission-text', 'text-input-element']
@@ -129,6 +129,8 @@ class ToolboxKeyboardHandler {
             this.messageBroadcaster.notify(this, new Event('userChangedTool', { tool: 'brush' }))
         if (event.key === 'f')
             this.messageBroadcaster.notify(this, new Event('userChangedTool', { tool: 'fill' }))
+        if (event.key === 'e')
+            this.messageBroadcaster.notify(this, new Event('userChangedTool', { tool: 'eraser' }))
         if (event.key === 'r')
             this.messageBroadcaster.notify(this, new Event('userChangedTool', { tool: 'replace' }))
         if (event.key === 'i')
@@ -167,6 +169,8 @@ class ToolboxKeyboardHandler {
 
 export class Toolbox {
     elements = {}
+
+    sizingEnabled = true
 
     addEventHandlers() {
         this.eventHandler.add('toolChanged', (_, event) => {
@@ -214,6 +218,29 @@ export class Toolbox {
         this.eventHandler.add('textSizeChanged', (_, event) => {
             this.elements.textSize.value = event.args.size
         })
+
+        this.eventHandler.add('disableSizing', () => {
+            this.disableSizing()
+        })
+        this.eventHandler.add('enableSizing', () => {
+            this.enableSizing()
+        })
+    }
+
+    sizingElements = []
+    enableSizing() {
+        this.sizingEnabled = true
+
+        for (let el of this.sizingElements) {
+            el.removeAttribute('disabled')
+        }
+    }
+    disableSizing() {
+        this.sizingEnabled = false
+
+        for (let el of this.sizingElements) {
+            el.setAttribute('disabled', 'disabled')
+        }
     }
 
     constructor(elements) {
@@ -234,6 +261,8 @@ export class Toolbox {
         this.elements.brushLarge = elements.brushLarge // brush size large button
         this.elements.brushSubtract = elements.brushSubtract
         this.elements.brushAdd = elements.brushAdd
+
+        this.sizingElements = [this.elements.brushSize, this.elements.brushSmall, this.elements.brushMedium, this.elements.brushLarge, this.elements.brushSubtract, this.elements.brushAdd]
 
         this.elements.undo = elements.undo // undo button
         this.elements.redo = elements.redo // redo button

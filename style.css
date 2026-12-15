@@ -3,6 +3,8 @@
     --bar-darkened-color: color-mix(in oklab, var(--bar-default-color) 75%, #000 25%);
     --button-default-color: rgb(154, 221, 226);
     --button-active-color: rgb(115, 115, 255);
+    --button-disabled-color: rgb(154, 221, 226);
+    --button-disabled-text: rgb(111, 158, 161);
 }
 
 * {
@@ -127,6 +129,23 @@ main {
         vertical-align: -0.125em;
 
         overflow: visible;
+    }
+}
+
+.toolbar button:disabled {
+    background: var(--button-disabled-color);
+    border-color: color-mix(in oklab, var(--button-default-color) 80%, #000 20%);
+
+    &:hover {
+        background: var(--button-disabled-color);
+        border-color: color-mix(in oklab, var(--button-default-color) 80%, #000 20%);
+    }
+
+    svg {
+        fill: var(--button-disabled-text);
+    }
+    div {
+        background: var(--button-disabled-text);
     }
 }
 
@@ -536,6 +555,7 @@ canvas {
     /* place-self: center; */
     margin: auto;
 
+    font-size: 0.9rem;
     font-weight: bold;
 
     user-select: none;

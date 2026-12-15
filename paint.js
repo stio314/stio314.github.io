@@ -30,6 +30,7 @@ export function convertEventPositionToElementSpace(event, element) {
 export const PAINT_TOOLS = {
     brush: 'brush',
     fill: 'fill',
+    eraser: 'eraser',
     replace: 'replace',
     colorpicker: 'colorpicker',
     text: 'text'
@@ -37,6 +38,7 @@ export const PAINT_TOOLS = {
 export const PAINT_TOOL_NAMES = {
     brush: 'brush',
     fill: 'fill',
+    eraser: 'eraser',
     replace: 'color replace',
     colorpicker: 'color picker',
     text: 'text'
@@ -122,6 +124,12 @@ export class Paint {
         translate: [0, 0],
     }
     cachedPrimaryColor = null // for mobile, saves primary color in case you start zooming with the colorpicker selected
+    toolBrushSizes = {
+        brush: 4,
+        eraser: 20,
+        replace: 20,
+    }
+    sizingEnabled = true
 
     history = new History()
     textInput = null
@@ -166,6 +174,10 @@ export class Paint {
     setCursorStyleFromTool(tool) {
         switch (tool) {
             case 'brush': {
+                this.setCursorStyle('none')
+                break
+            }
+            case 'eraser': {
                 this.setCursorStyle('none')
                 break
             }
@@ -286,7 +298,7 @@ export class Paint {
         this.eventHandler.add('touchGestureStart', (_, event) => {
             const points = event.args.points
 
-            let stateChangingTools = ['brush', 'fill', 'replace']
+            let stateChangingTools = ['brush', 'fill', 'eraser', 'replace']
             if (stateChangingTools.includes(this.currentTool)) this.undo()
             if (this.currentTool === 'colorpicker') this.currentPrimaryColor = this.cachedPrimaryColor
 
@@ -349,12 +361,13 @@ export class Paint {
             this.brushCursor.handlePointerDown(pEvent, mousePosition)
 
             switch (this.currentTool) {
-                case 'brush': {
+                case 'brush': 
+                case 'eraser': {
                     const pos = [mousePosition.x, mousePosition.y]
-
+                    const color = this.currentTool === 'brush' ? this.currentPrimaryColor : this.currentSecondaryColor
                     this.startDrawing()
 
-                    this.canvas.drawLine(pos, pos, this.currentBrushSize, this.currentPrimaryColor)
+                    this.canvas.drawLine(pos, pos, this.currentBrushSize, color)
                     this.canvas.updateCanvas()
 
                     break
@@ -433,7 +446,10 @@ export class Paint {
             this.brushCursor.handlePointerMove(pEvent, mousePosition)
 
             switch (this.currentTool) {
-                case 'brush': {
+                case 'brush': 
+                case 'eraser': {
+                    const color = this.currentTool === 'brush' ? this.currentPrimaryColor : this.currentSecondaryColor
+
                     if (this.isDrawing) {
                         const oldPos = [
                             this.previousMousePosition.x === null ? mousePosition.x : this.previousMousePosition.x,
@@ -444,7 +460,7 @@ export class Paint {
                             mousePosition.y,
                         ]
 
-                        this.canvas.drawLine(oldPos, newPos, this.currentBrushSize, this.currentPrimaryColor)
+                        this.canvas.drawLine(oldPos, newPos, this.currentBrushSize, color)
                         this.canvas.updateCanvas()
                     }
 
@@ -510,7 +526,8 @@ export class Paint {
             this.previousMousePosition = { x: null, y: null }
 
             switch (this.currentTool) {
-                case 'brush': {
+                case 'brush': 
+                case 'eraser': {
                     this.stopDrawing()
                     break
                 }
@@ -573,10 +590,35 @@ export class Paint {
 
         this.current.tool = PAINT_TOOLS[tool]
         this.brushCursor.handleToolChanged(PAINT_TOOLS[tool])
-        this.setCursorStyleFromTool(this.currentTool)
+        this.setCursorStyleFromTool(this.currentTool)   
+
+        if (this.toolBrushSizes[this.currentTool]) {
+            this.enableSizing()
+            this.currentBrushSize = this.toolBrushSizes[this.currentTool]   
+        } else {          
+            this.disableSizing()
+        }
+
         this.messageBroadcaster.notify(
             this,
             new Event('toolChanged', { tool: this.current.tool })
+        )
+    }
+
+    enableSizing() {
+        this.sizingEnabled = true
+
+        this.messageBroadcaster.notify(
+            this,
+            new Event('enableSizing', {})
+        )
+    }
+    disableSizing() {
+        this.sizingEnabled = false
+
+        this.messageBroadcaster.notify(
+            this,
+            new Event('disableSizing', {})
         )
     }
 
@@ -584,12 +626,14 @@ export class Paint {
         return this.current.brushSize
     }
     set currentBrushSize(brushSize) {
+        if (!this.sizingEnabled) return
         if (isNaN(parseInt(brushSize))) throw new Error(`invalid brush size: ${brushSize}`)
 
         brushSize = clamp(brushSize, this.minBrushSize, this.maxBrushSize)
 
         this.current.brushSize = parseInt(brushSize)
-        this.brushCursor.handleBrushSizeChanged(parseInt(brushSize))
+        this.brushCursor.handleBrushSizeChanged(this.current.brushSize)
+        if (this.toolBrushSizes[this.currentTool]) this.toolBrushSizes[this.currentTool] = this.current.brushSize
 
         this.messageBroadcaster.notify(
             this,

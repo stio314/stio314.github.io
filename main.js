@@ -18,6 +18,7 @@ const toolbox = new Toolbox({
     tools: {
         brush: document.querySelector('.tool.brush'),
         fill: document.querySelector('.tool.fill'),
+        eraser: document.querySelector('.tool.eraser'),
         replace: document.querySelector('.tool.replace'),
         colorpicker: document.querySelector('.tool.colorpicker'),
         text: document.querySelector('.tool.text'),
