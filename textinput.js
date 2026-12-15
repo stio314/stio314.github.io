@@ -172,7 +172,7 @@ export class TextInput {
                     if (currentLine !== '' || currentTop !== null) {
                         pushLine()
                     }
-                    walk(child)
+                    walkNodes(child)
                     pushLine()
                 }
             }
