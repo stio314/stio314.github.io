@@ -447,6 +447,8 @@ main {
 
         inset: 0;
         margin: auto;
+
+        touch-action: none;
     }
     .color-wheel-box {
         background: blue;
