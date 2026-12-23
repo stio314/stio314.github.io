@@ -2,6 +2,7 @@ import { PAINT_TOOL_NAMES } from './paint.js'
 import { Event, MessageBroadcaster, MessageReceiver } from './message.js'
 import { EventHandler } from './eventhandler.js'
 import { hexToRgb, mobileDebugLog, rgbToHex } from './util.js'
+import { ColorWheel } from './colorwheel.js'
 
 function setHoldEventRepeating(element, params, fn) {
     let timeout = null
@@ -110,7 +111,7 @@ class ToolboxKeyboardHandler {
     reservedKeys = ['Control', 'Shift', 'b', 'f', 'e', 'r', 'i', '[', ']', 'x', 'z', 'y', 'Z', 't', '=', '-']
     reservedCodes = ['KeyB', 'KeyF', 'KeyR', 'KeyI', 'BracketLeft', 'BracketRight', 'KeyX', 'KeyZ', 'KeyY', 'Equal', 'Minus']
 
-    handlerBypassClasses = ['submission-text', 'text-input-element']
+    handlerBypassClasses = ['submission-text', 'text-input-element', 'block-shortcuts']
 
     handleKeyDown(event) {
         // if (event.code != 'Tab' && event.code != 'Enter') event.preventDefault()
@@ -194,11 +195,22 @@ export class Toolbox {
 
         this.eventHandler.add('primaryColorChanged', (_, event) => {
             this.elements.primaryColorDisplay.style.backgroundColor = rgbToHex(...event.args.color)
-            this.elements.primaryColorInput.value = rgbToHex(...event.args.color)
+            // this.elements.primaryColorInput.value = rgbToHex(...event.args.color)
         })
         this.eventHandler.add('secondaryColorChanged', (_, event) => {
             this.elements.secondaryColorDisplay.style.backgroundColor = rgbToHex(...event.args.color)
-            this.elements.secondaryColorInput.value = rgbToHex(...event.args.color)
+            // this.elements.secondaryColorInput.value = rgbToHex(...event.args.color)
+        })
+
+        this.eventHandler.add('showColorWheelFromPrimary', (_, event) => {
+            this.colorWheel.currentWheelDestination = 'PRIMARY'
+            this.colorWheel.setCurrentColorFromRGBSilent(...event.args.color)
+            this.colorWheel.show()
+        })
+        this.eventHandler.add('showColorWheelFromSecondary', (_, event) => {
+            this.colorWheel.currentWheelDestination = 'SECONDARY'
+            this.colorWheel.setCurrentColorFromRGBSilent(...event.args.color)
+            this.colorWheel.show()
         })
 
         this.eventHandler.add('startTextInput', (_, event) => {
@@ -272,8 +284,8 @@ export class Toolbox {
 
         this.elements.primaryColorDisplay = elements.primaryColorDisplay // primary color visual display
         this.elements.secondaryColorDisplay = elements.secondaryColorDisplay // secondary color visual display
-        this.elements.primaryColorInput = elements.primaryColorInput // primary color input
-        this.elements.secondaryColorInput = elements.secondaryColorInput // secondary color input
+        // this.elements.primaryColorInput = elements.primaryColorInput // primary color input
+        // this.elements.secondaryColorInput = elements.secondaryColorInput // secondary color input
         this.elements.swapColors = elements.swapColors // color swap button
 
         this.elements.textSettings = elements.textSettings
@@ -286,7 +298,8 @@ export class Toolbox {
         this.messageBroadcaster = new MessageBroadcaster(this)
         this.messageReceiver = new MessageReceiver(this)
 
-        this.keyboardHandler = new ToolboxKeyboardHandler(this.messageBroadcaster)
+        this.keyboardHandler = new ToolboxKeyboardHandler(this.messageBroadcaster)        
+        this.colorWheel = new ColorWheel(elements.colorWheel, elements.colorWheelInteractionBlock, this.messageBroadcaster)
 
         this.setupUserInteractions()
     }
@@ -428,27 +441,40 @@ export class Toolbox {
     }
 
     setupColorUserInteractions() {
+        // this.elements.primaryColorDisplay.addEventListener('click', () => {
+        //     this.elements.primaryColorInput.click()
+        //     this.elements.primaryColorInput.focus()
+        // })
+        // this.elements.secondaryColorDisplay.addEventListener('click', () => {
+        //     this.elements.secondaryColorInput.click()
+        //     this.elements.secondaryColorInput.focus()
+        // })
+
         this.elements.primaryColorDisplay.addEventListener('click', () => {
-            this.elements.primaryColorInput.click()
-            this.elements.primaryColorInput.focus()
+            this.messageBroadcaster.notify(
+                this,
+                new Event('requestShowColorWheelFromPrimary', {})
+            )
         })
         this.elements.secondaryColorDisplay.addEventListener('click', () => {
-            this.elements.secondaryColorInput.click()
-            this.elements.secondaryColorInput.focus()
+            this.messageBroadcaster.notify(
+                this,
+                new Event('requestShowColorWheelFromSecondary', {})
+            )
         })
 
-        this.elements.primaryColorInput.addEventListener('input', () => {
-            this.messageBroadcaster.notify(
-                this,
-                new Event('userChangedPrimaryColor', { color: hexToRgb(this.elements.primaryColorInput.value) })
-            )
-        })
-        this.elements.secondaryColorInput.addEventListener('input', () => {
-            this.messageBroadcaster.notify(
-                this,
-                new Event('userChangedSecondaryColor', { color: hexToRgb(this.elements.secondaryColorInput.value) })
-            )
-        })
+        // this.elements.primaryColorInput.addEventListener('input', () => {
+        //     this.messageBroadcaster.notify(
+        //         this,
+        //         new Event('userChangedPrimaryColor', { color: hexToRgb(this.elements.primaryColorInput.value) })
+        //     )
+        // })
+        // this.elements.secondaryColorInput.addEventListener('input', () => {
+        //     this.messageBroadcaster.notify(
+        //         this,
+        //         new Event('userChangedSecondaryColor', { color: hexToRgb(this.elements.secondaryColorInput.value) })
+        //     )
+        // })
 
         this.elements.swapColors.addEventListener('click', () => {
             this.messageBroadcaster.notify(

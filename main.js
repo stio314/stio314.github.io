@@ -1,3 +1,6 @@
+// TODO: add a switcher between separate canvas states, can add/delete them, submit all button sends them all sequentially
+// TODO: implement custom color picker
+
 import { Paint, PAINT_TOOLS } from './paint.js'
 import { setupSubmission } from './submit.js'
 import { Toolbox } from './toolbox.js'
@@ -6,7 +9,7 @@ import { isSafari } from './util.js'
 const container = document.querySelector('main')
 const containerRect = container.getBoundingClientRect()
 const paint = new Paint(
-    document.querySelector('canvas'),
+    document.querySelector('.main-canvas'),
     document.querySelector('.canvas-container'), 
     document.querySelector('.canvas-transform-container'),
     document.querySelector('.brush-cursor'),
@@ -43,8 +46,10 @@ const toolbox = new Toolbox({
 
     primaryColorDisplay: document.querySelector('.color.primary'),
     secondaryColorDisplay: document.querySelector('.color.secondary'),
-    primaryColorInput: document.querySelector('.color-input.primary'),
-    secondaryColorInput: document.querySelector('.color-input.secondary'),
+    colorWheel: document.querySelector('.color-wheel'),
+    colorWheelInteractionBlock: document.querySelector('.color-wheel-interaction-block'),
+    // primaryColorInput: document.querySelector('.color-input.primary'),
+    // secondaryColorInput: document.querySelector('.color-input.secondary'),
     swapColors: document.querySelector('.swap-colors'),
 
     textSettings: document.querySelector('.text-settings'),
@@ -71,13 +76,13 @@ paint.textInput.setupDefaults({
     size: 18,
 })
 
-if (isSafari) {
-    toolbox.elements.primaryColorInput.classList.add('safari')
-    toolbox.elements.secondaryColorInput.classList.add('safari')
+// if (isSafari) {
+//     toolbox.elements.primaryColorInput.classList.add('safari')
+//     toolbox.elements.secondaryColorInput.classList.add('safari')
 
-    toolbox.elements.primaryColorDisplay.classList.add('safari')
-    toolbox.elements.secondaryColorDisplay.classList.add('safari')
-}
+//     toolbox.elements.primaryColorDisplay.classList.add('safari')
+//     toolbox.elements.secondaryColorDisplay.classList.add('safari')
+// }
 
 // paint.canvas.drawLine([0, 0], [250, 250], 4)
 // const p1 = performance.now()

@@ -248,6 +248,20 @@ export class Paint {
             this.currentBrushSize = this.currentBrushSize + step
         })
 
+        // show color wheel primary / secondary
+        this.eventHandler.add('requestShowColorWheelFromPrimary', () => {
+            this.messageBroadcaster.notify(
+                this, 
+                new Event('showColorWheelFromPrimary', { color: this.currentPrimaryColor })
+            )
+        })
+        this.eventHandler.add('requestShowColorWheelFromSecondary', () => {
+            this.messageBroadcaster.notify(
+                this, 
+                new Event('showColorWheelFromSecondary', { color: this.currentSecondaryColor })
+            )
+        })
+
         // undo / redo
         this.eventHandler.add('userRequestedUndo', () => {
             this.undo()
