@@ -408,8 +408,21 @@ export class ColorWheel {
     }
 
     startRingInteraction(event) {
-        this.ringInteracting = true
-        this.handleRingInteraction(event)
+        const position = convertEventPositionToElementSpace(event, this.ring, this.ringSize, this.ringSize)
+        
+        const radius = this.ringSize / 2 - this.ringThickness / 2
+        const boxCenter = this.ringSize / 2
+        const hitboxThickness = this.ringThickness + 20
+        const hitDist = Math.hypot(position.x - boxCenter, position.y - boxCenter)
+
+        const hit = hitDist >= radius - hitboxThickness / 2 && hitDist <= radius + hitboxThickness / 2 
+
+        if (hit) {
+            event.preventDefault()
+            
+            this.ringInteracting = true
+            this.handleRingInteraction(event)
+        }
     }
     handleRingInteraction(event) {
         const position = convertEventPositionToElementSpace(event, this.ring, this.ringSize, this.ringSize)
@@ -501,7 +514,7 @@ export class ColorWheel {
 
     setCurrentColorFromRGBSilent(r, g, b) { // no broadcast
         this.current.color = RGBtoHSV(r, g, b)
-        
+
         this.updateColorWheel(this.current.color)
         this.updateValueDisplay(this.current.color)
     }
@@ -536,7 +549,6 @@ export class ColorWheel {
         this.ring.addEventListener('pointerdown', (event) => {
             if (!event.isPrimary) return
             
-            event.preventDefault()
             this.startRingInteraction(event)
         })
         this.box.addEventListener('pointerdown', (event) => {
@@ -575,7 +587,7 @@ export class ColorWheel {
 
         // add value stuff
         for (let [which, el] of Object.entries(this.valueDisplayElements.hsv)) {
-            this.valueDisplayElements.hsv[which].addEventListener('input', () => {
+            this.valueDisplayElements.hsv[which].addEventListener('change', () => {
                 const value = parseInt(el.value)
 
                 const changedColor = structuredClone(this.currentColor)
