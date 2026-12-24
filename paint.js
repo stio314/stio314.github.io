@@ -4,6 +4,7 @@ import { History } from './history.js'
 import { TextInput } from './textinput.js'
 import { Event, MessageBroadcaster, MessageReceiver } from './message.js'
 import { clamp, unlerp } from './util.js'
+import { SaveStateHandler } from './savestatehandler.js'
 
 // TODO: add eraser, save brush sizes for brush and eraser
 
@@ -132,6 +133,7 @@ export class Paint {
     sizingEnabled = true
 
     history = new History()
+    saveStateHandler = new SaveStateHandler(document.querySelector('.open-save-state-modal'), document.querySelector('.save-state-modal'))
     textInput = null
 
     minBrushSize = 1
@@ -566,6 +568,32 @@ export class Paint {
 
             // mobileDebugLog('pointerUp')
         })
+
+        // --------------------------- save state handling
+        this.eventHandler.add('requestNewSlotFromCurrentCanvas', () => {
+            this.messageBroadcaster.notify(
+                this,
+                new Event('createNewSlotFromCurrentCanvas', { data: this.canvas.cloneRawImageData() })
+            )
+        })
+
+        this.eventHandler.add('updateCanvasFromSaveStateSlot', (_, event) => {
+            const slotData = new ImageData(new Uint8ClampedArray(event.args.data), 600, 400)
+            this.canvas.updateCanvasFromImageData(slotData)
+
+            // clear history stack, push current canvas onto it
+            this.messageBroadcaster.notify(
+                this,
+                new Event('clearHistoryStackForSaveStateSlot', { data: this.canvas.cloneRawImageData() })
+            )
+        })
+
+        this.eventHandler.add('requestReplaceSlotWithCurrentCanvas', (_, event) => {
+            this.messageBroadcaster.notify(
+                this,
+                new Event('replaceSlotWithCurrentCanvas', { index: event.args.index, data: this.canvas.cloneRawImageData() })
+            )
+        })
     }
 
     constructor(canvas, canvasContainer, canvasTransformContainer, brushCursor) {
@@ -579,8 +607,25 @@ export class Paint {
         this.messageBroadcaster = new MessageBroadcaster(this)
         this.messageReceiver = new MessageReceiver(this)
 
+        // CanavsInputHandler -> Paint
         this.canvas.inputHandler.messageBroadcaster.addReceiver(this.messageReceiver)
+        // Paint -> CanvasInputHandler
         this.messageBroadcaster.addReceiver(this.canvas.inputHandler.messageReceiver)
+
+        // History -> SaveStateHandler        
+        this.history.messageBroadcaster.addReceiver(this.saveStateHandler.messageReceiver)
+        // SaveStateHandler -> History        
+        this.saveStateHandler.messageBroadcaster.addReceiver(this.history.messageReceiver)
+
+        // SaveStateHandler -> Paint
+        this.saveStateHandler.messageBroadcaster.addReceiver(this.messageReceiver)
+        // Paint -> SaveStateHandler
+        this.messageBroadcaster.addReceiver(this.saveStateHandler.messageReceiver)
+
+        // Paint -> History
+        this.messageBroadcaster.addReceiver(this.history.messageReceiver)
+
+        // this.messageBroadcaster.addReceiver(this.canvas.messageReceiver)
 
         this.textInput = new TextInput(this, this.messageBroadcaster)
         this.history.push(this.canvas.cloneRawImageData())

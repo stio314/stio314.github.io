@@ -58,7 +58,7 @@ main {
 
     align-items: center;
 
-    display: relative;
+    /* display: relative; */
 
     touch-action: none;
 
@@ -113,7 +113,7 @@ main {
     }
 }
 
-.toolbar button, .toolbar input[type='color'], .open-help-modal, .help-modal button, .color-wheel button {
+.toolbar button, .toolbar input[type='color'], .open-help-modal, .open-save-state-modal, .help-modal button, .color-wheel button, .save-state-modal button {
     width: 35px;
     height: 35px;
 
@@ -749,12 +749,12 @@ canvas {
 }
 
 /* help modal */
-.help-modal, .submission-modal {
+.help-modal, .submission-modal, .submission-multiple-modal {
     width: 500px;
     height: 500px;
     padding: 10px;
 
-    background: #aaa;
+    background: var(--overlay-default-color);
 
     z-index: 999;
 
@@ -799,9 +799,13 @@ canvas {
             padding: 7px;
         }
     } */
+    .lucide {
+        height: 1.25em;
+        vertical-align: -0.25em;
+    }
 }
 
-.open-help-modal {
+.open-help-modal, .open-save-state-modal {
     display: flex;
     place-items: center;
 
@@ -809,6 +813,10 @@ canvas {
 
     svg {
         height: 1rem;
+    }
+
+    &.active {        
+        border: 1px solid var(--button-active-color) !important;
     }
 }
 
@@ -833,7 +841,7 @@ canvas {
     gap: 5px;
 }
 
-.help-modal-toolbox, .help-modal-controls, .help-modal-gallery {
+.help-modal-toolbox, .help-modal-controls, .help-modal-gallery, .help-modal-savestates {
     width: fit-content !important;
     padding: 5px;
 }
@@ -897,5 +905,262 @@ kbd {
 
     .download-container {
         background: #ccc;
+    }
+}
+
+.submission-multiple-modal {    
+    width: 100%;
+    height: 100%;
+
+    z-index: 99999999;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+
+    box-sizing: border-box;
+
+    padding: 5px;
+
+    h1 {
+        text-align: center;
+    }
+
+    button {
+        padding: 10px;
+    }
+
+    .submission-multiple-progress {
+        height: 90%;
+    }
+}
+
+.save-state-modal {
+    --modal-height: 75px;
+    --padding: 5px;
+
+    width: 100%;
+    height: fit-content;
+
+    background: var(--bar-default-color);
+
+    z-index: 98;
+
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    user-select: none;
+
+    box-sizing: border-box;
+
+    display: grid;
+    grid-template-columns: 1fr min-content;
+    grid-template-rows: min-content;
+
+    &.hidden {
+        display: none;
+    }
+
+    & * {        
+        box-sizing: border-box;
+    }
+}
+
+.save-state-slots, .save-state-slot, .save-state-slot-actions, .save-state-submit {
+    display: flex;
+}
+
+.save-state-slots {
+    overflow-x: scroll;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    box-sizing: border-box;
+    
+    gap: calc(var(--padding) * 5);
+
+    align-items: center;
+
+    background: rgba(0, 0, 0, 0.3);
+    
+    /* padding-right: var(--padding); */
+    padding: var(--padding);
+}
+
+.save-state-slot {
+    flex-shrink: 0;
+    gap: var(--padding);
+
+    &.active .slot-preview-canvas {
+        border-color: var(--button-active-color);
+    }
+}
+
+.save-state-slot-actions {
+    flex-direction: column;
+    justify-content: center;
+
+    gap: var(--padding);
+
+    button {
+        width: 30px;
+        height: 30px;
+    }
+}
+
+.save-state-slot-preview {
+    position: relative;
+
+    canvas {
+        --border-size: 2px;
+
+        display: block;
+        height: calc(var(--modal-height) - var(--border-size) * 2);
+
+        border: var(--border-size) solid var(--overlay-darkened-color);
+
+        cursor: pointer;
+
+        &:hover {
+            border-color: var(--button-active-color);            
+        }
+    }
+
+    p {
+        position: absolute;
+        top: var(--padding);
+        left: var(--padding);
+
+        height: fit-content;
+
+        text-shadow: 
+            -1px -1px 0 #fff,
+             1px -1px 0 #fff,
+            -1px  1px 0 #fff,
+             1px  1px 0 #fff;
+    }
+}
+
+.slot-add {
+    flex-shrink: 0;
+    
+    width: 40px;
+    height: 40px;
+
+    background: none;
+    border: 1px dotted #fff;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    z-index: 2;
+
+    font-size: 2rem;
+    color: #fff;
+
+    cursor: pointer;
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.25);
+    }
+}
+
+.save-state-submit {
+    height: var(--modal-height);
+    padding: var(--padding);
+
+    align-items: center;
+
+    box-sizing: border-box;
+}
+
+.save-state-submit-all {
+    width: 80px !important;
+}
+
+.confirm-modal {
+    position: absolute;
+    
+    width: 100%;
+    height: 100%;
+
+    touch-action: none;
+    user-select: none;
+}
+
+.confirm-interaction-block {
+    position: absolute;
+    background: rgba(0, 0, 0, 0.2);
+    width: 9999vw;
+    height: 9999vh;
+
+    z-index: 999999999;
+    
+    transform: translate(-50%, -50%);
+
+    &.hidden {
+        display: none;
+    }    
+}
+
+.confirm-dialog {
+    z-index: 9999999999;
+
+    width: 350px;
+    height: fit-content;
+
+    position: absolute;
+    inset: 0;
+    margin: auto;
+
+    padding: 10px;
+
+    background: var(--bar-default-color);
+    border: 1px solid var(--bar-darkened-color);
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    .confirm-message {
+        width: 100%;
+    }
+
+    .confirm-buttons {
+        display: flex;
+        gap: 10px;
+
+        width: 75%;
+
+        button {
+            padding: 10px;
+            flex: 1;
+
+            background: var(--button-default-color);
+            border: 1px solid var(--button-default-border);
+
+            &:hover {    
+                background: color-mix(in oklab, var(--button-default-color) 50%, #fff 50%);
+                border: 1px solid var(--button-default-border);
+            }
+        }
+    }
+}
+
+.submit {    
+    padding: 10px;
+
+    background: var(--button-default-color);
+    border: 1px solid var(--button-default-border);
+
+    &:hover {    
+        background: color-mix(in oklab, var(--button-default-color) 50%, #fff 50%);
+        border: 1px solid var(--button-default-border);
     }
 }

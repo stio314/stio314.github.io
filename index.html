@@ -28,6 +28,43 @@
             </div>
         </template>
 
+        <template class="save-state-slot-template">
+            <div class="save-state-slot" data-slot="0">
+                <div class="save-state-slot-preview">
+                    <canvas class="slot-preview-canvas" width="600" height="400"></canvas>
+                    <p class="slot-preview-number">1</p>
+                </div>
+                <div class="save-state-slot-actions">
+                    <button class="slot-replace"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-arrow-down-enter preview-icon"><path d="M12 3v10"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m8 9 4 4 4-4"/></svg></button>
+                    <button class="slot-delete"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--!Font Awesome Free v7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M136.7 5.9L128 32 32 32C14.3 32 0 46.3 0 64S14.3 96 32 96l384 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-96 0-8.7-26.1C306.9-7.2 294.7-16 280.9-16L167.1-16c-13.8 0-26 8.8-30.4 21.9zM416 144L32 144 53.1 467.1C54.7 492.4 75.7 512 101 512L347 512c25.3 0 46.3-19.6 47.9-44.9L416 144z"/></svg></button>
+                </div>
+            </div>
+        </template>
+
+        <template class="confirm-template">
+            <div class="confirm-modal">
+                <div class="confirm-interaction-block"></div>
+                <div class="confirm-dialog">
+                    <div class="confirm-message">
+                        <p>would you like to pee pee</p>
+                    </div>
+                    <div class="confirm-buttons">
+                        <button class="confirm-button-yes">YES</button> <button class="confirm-button-no">NO</button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <template class="submission-multiple-modal-template">            
+            <div class="submission-multiple-modal">
+                <h1 class="submission-multiple-header">submitting 20 images</h1>
+                <div class="submission-multiple-progress">
+
+                </div>
+                <button class="submission-multiple-close" disabled>close</button>
+            </div>
+        </template>
+
         <div class="toolbar">
             <div class="toolbar-section section-fullscreen">
                 <button class="fullscreen"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--!Font Awesome Free v7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M168 32L24 32C10.7 32 0 42.7 0 56L0 200c0 9.7 5.8 18.5 14.8 22.2S34.1 223.8 41 217l40-40 79 79-79 79-40-40c-6.9-6.9-17.2-8.9-26.2-5.2S0 302.3 0 312L0 456c0 13.3 10.7 24 24 24l144 0c9.7 0 18.5-5.8 22.2-14.8s1.7-19.3-5.2-26.2l-40-40 79-79 79 79-40 40c-6.9 6.9-8.9 17.2-5.2 26.2S270.3 480 280 480l144 0c13.3 0 24-10.7 24-24l0-144c0-9.7-5.8-18.5-14.8-22.2s-19.3-1.7-26.2 5.2l-40 40-79-79 79-79 40 40c6.9 6.9 17.2 8.9 26.2 5.2S448 209.7 448 200l0-144c0-13.3-10.7-24-24-24L280 32c-9.7 0-18.5 5.8-22.2 14.8S256.2 66.1 263 73l40 40-79 79-79-79 40-40c6.9-6.9 8.9-17.2 5.2-26.2S177.7 32 168 32z"/></svg></button>
@@ -96,6 +133,7 @@
         </div>
         <div class="submission">
             <button class="open-help-modal"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--!Font Awesome Free v7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M64 160c0-53 43-96 96-96s96 43 96 96c0 42.7-27.9 78.9-66.5 91.4-28.4 9.2-61.5 35.3-61.5 76.6l0 24c0 17.7 14.3 32 32 32s32-14.3 32-32l0-24c0-1.7 .6-4.1 3.5-7.3 3-3.3 7.9-6.5 13.7-8.4 64.3-20.7 110.8-81 110.8-152.3 0-88.4-71.6-160-160-160S0 71.6 0 160c0 17.7 14.3 32 32 32s32-14.3 32-32zm96 352c22.1 0 40-17.9 40-40s-17.9-40-40-40-40 17.9-40 40 17.9 40 40 40z"/></svg></button>
+            <button class="open-save-state-modal"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--!Font Awesome Free v7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M64 0C28.7 0 0 28.7 0 64L0 480c0 11.5 6.2 22.2 16.2 27.8s22.3 5.5 32.2-.4L192 421.3 335.5 507.4c9.9 5.9 22.2 6.1 32.2 .4S384 491.5 384 480l0-416c0-35.3-28.7-64-64-64L64 0z"/></svg></button>
             <input type="text" class="submission-text" placeholder="optional text to send with the art (max 256 characters)" tabindex="2" maxlength="256">
             <button class="submit" tabindex="2">submit</button>
         </div>
@@ -203,6 +241,25 @@
                     <li>two finger gesture: start panning / zooming</li>
                 </ul>
             </div>
+            <div class="page savestates hidden">
+                <ul>                    
+                    <li>press the save state button (<i class="fa-solid fa-bookmark"></i>) to acess the<br>save state menu</li>
+                    <li>each save state slot can be modified independently from the others, making it easier to create variations, alts, sequences, etc.</li>
+                    <li>a maximum of 20 slots can be created</li>
+                </ul>
+                <p>save states:</p>
+                <ul>
+                    <li>press the add (+) button to create a new save state slot from the contents of the current canvas</li>
+                    <li>clicking a slot's preview image will set it to be active. any modifications made to the canvas will save to the currently active slot</li>
+                    <li>press a slot's replace (<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-arrow-down-enter preview-icon"><path d="M12 3v10"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m8 9 4 4 4-4"/></svg>) button to overwrite the contents of that slot with the contents of the current canvas</li>
+                    <li>press a slot's delete (<i class="fa-solid fa-trash"></i>) button to delete that slot</li>
+                </ul>
+                <p>submit all:</p>
+                <ul>
+                    <li>pressing the submit all button will send every slot's image in order</li>
+                    <li>all submissions will carry the same submission text, specified in the lower textbox as usual</li>
+                </ul>
+            </div>
             <div class="page gallery hidden">
                 <p>you can view submissions received from this tool <a href="https://squartio.neocities.org/drawing_submissions/" target="_blank">here</a></p>
                 <p>the art exhibition is updated as often as i am<br>able to</p>
@@ -211,7 +268,16 @@
             <div class="help-modal-pages">
                 <button class="help-modal-toolbox">toolbox</button>
                 <button class="help-modal-controls">controls</button>
+                <button class="help-modal-savestates">save states</button>
                 <button class="help-modal-gallery">gallery</button>
+            </div>
+        </div>
+        <div class="save-state-modal hidden">
+            <div class="save-state-slots">
+                <div class="slot-add">+</div>
+            </div>
+            <div class="save-state-submit">
+                <button class="save-state-submit-all">submit all</button>
             </div>
         </div>
     </main>

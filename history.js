@@ -1,11 +1,29 @@
+import { EventHandler } from './eventhandler.js'
+import { MessageBroadcaster, MessageReceiver, Event } from './message.js'
+
 export class History {
     MAX_SIZE = 100
+
+    addEventHandlers() {
+        this.eventHandler.add('clearHistoryStackForSaveStateSlot', (_, event) => {
+            this.current = -1
+            this.stack = []
+
+            this.push(event.args.data, true)
+        })
+    }
 
     constructor() {
         this.current = -1
         this.stack = []
 
         // this.debug()
+
+        this.eventHandler = new EventHandler(this, 'History')
+        this.addEventHandlers()
+
+        this.messageBroadcaster = new MessageBroadcaster(this)
+        this.messageReceiver = new MessageReceiver(this)
     }
 
     debug() {        
@@ -30,7 +48,7 @@ export class History {
         }
     }
 
-    push(imageData) {
+    push(imageData, silent = false) {
         if (this.stack.length == this.MAX_SIZE) {
             this.stack.shift()
         } else {
@@ -39,6 +57,13 @@ export class History {
 
         this.stack.push(imageData)
 
+        if (!silent) {
+            this.messageBroadcaster.notify(
+                this,
+                new Event('historyStateChanged', { data: imageData })
+            )
+        }
+
         // console.log('push', this.stack, this.current)
     }
 
@@ -46,6 +71,11 @@ export class History {
         this.current = Math.max(0, this.current - 1)
 
         // console.log('undo', this.stack, this.current)
+        this.messageBroadcaster.notify(
+            this,
+            new Event('historyStateChanged', { data: this.stack[this.current] })
+        )
+
         return new ImageData(new Uint8ClampedArray(this.stack[this.current]), 600, 400)
     }
 
@@ -53,6 +83,11 @@ export class History {
         this.current = Math.min(this.stack.length - 1, this.current + 1)
 
         // console.log('redo', this.stack, this.current)
+        this.messageBroadcaster.notify(
+            this,
+            new Event('historyStateChanged', { data: this.stack[this.current] })
+        )
+
         return new ImageData(new Uint8ClampedArray(this.stack[this.current]), 600, 400)
     }
 
