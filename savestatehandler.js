@@ -213,6 +213,14 @@ export class SaveStateHandler {
         submitSaveStates(this.slots, document.querySelector('.submission-text').value.trim())
     }
 
+    rebuildSlotElements() {
+        this.elements.slots.querySelectorAll(`.save-state-slot`).forEach((el) => el.remove())
+        
+        for (let index = 0; index < this.slots.length; index++) {
+            this.addSlotElement(index, this.slots[index])
+        }        
+    }
+
     showModal() {
         this.elements.modal.classList.remove('hidden')
         this.elements.openModal.classList.add('active')

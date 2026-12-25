@@ -104,6 +104,8 @@ class ToolboxKeyboardHandler {
         this.messageBroadcaster = messageBroadcaster
         this.isInputtingText = false
 
+        this.keyboardShortcutsEnabled = true
+
         window.addEventListener('keydown', (e) => this.handleKeyDown(e))
         window.addEventListener('keyup', (e) => this.handleKeyUp(e))
     }
@@ -116,6 +118,8 @@ class ToolboxKeyboardHandler {
     handleKeyDown(event) {
         // if (event.code != 'Tab' && event.code != 'Enter') event.preventDefault()
         // console.log(document.activeElement)
+        if (!this.keyboardShortcutsEnabled) return
+
         for (let className of this.handlerBypassClasses) {
             if (document.activeElement.classList.contains(className)) return
         }
@@ -237,6 +241,13 @@ export class Toolbox {
         this.eventHandler.add('enableSizing', () => {
             this.enableSizing()
         })
+
+        this.eventHandler.add('toolboxDisableKeyboardShortcuts', () => {
+            this.keyboardHandler.keyboardShortcutsEnabled = false
+        })
+        this.eventHandler.add('toolboxEnableKeyboardShortcuts', () => {
+            this.keyboardHandler.keyboardShortcutsEnabled = true
+        })
     }
 
     sizingElements = []
@@ -300,6 +311,9 @@ export class Toolbox {
 
         this.keyboardHandler = new ToolboxKeyboardHandler(this.messageBroadcaster)        
         this.colorWheel = new ColorWheel(elements.colorWheel, elements.colorWheelInteractionBlock, this.messageBroadcaster)
+
+        // ColorWheel -> Toolbox
+        this.colorWheel.messageBroadcaster.addReceiver(this.messageReceiver)
 
         this.setupUserInteractions()
     }
@@ -441,15 +455,6 @@ export class Toolbox {
     }
 
     setupColorUserInteractions() {
-        // this.elements.primaryColorDisplay.addEventListener('click', () => {
-        //     this.elements.primaryColorInput.click()
-        //     this.elements.primaryColorInput.focus()
-        // })
-        // this.elements.secondaryColorDisplay.addEventListener('click', () => {
-        //     this.elements.secondaryColorInput.click()
-        //     this.elements.secondaryColorInput.focus()
-        // })
-
         this.elements.primaryColorDisplay.addEventListener('click', () => {
             this.messageBroadcaster.notify(
                 this,
@@ -463,43 +468,12 @@ export class Toolbox {
             )
         })
 
-        // this.elements.primaryColorInput.addEventListener('input', () => {
-        //     this.messageBroadcaster.notify(
-        //         this,
-        //         new Event('userChangedPrimaryColor', { color: hexToRgb(this.elements.primaryColorInput.value) })
-        //     )
-        // })
-        // this.elements.secondaryColorInput.addEventListener('input', () => {
-        //     this.messageBroadcaster.notify(
-        //         this,
-        //         new Event('userChangedSecondaryColor', { color: hexToRgb(this.elements.secondaryColorInput.value) })
-        //     )
-        // })
-
         this.elements.swapColors.addEventListener('click', () => {
             this.messageBroadcaster.notify(
                 this,
                 new Event('userRequestedSwapColors', {})
             )
         })
-
-        // const colorInputs = [this.elements.primaryColorInput, this.elements.secondaryColorInput]
-        // colorInputs.forEach((el) => {
-        //     el.addEventListener('focus', () => {
-        //         this.messageBroadcaster.notify(
-        //             this,
-        //             new Event('colorInputFocused', {})
-        //         )
-        //         mobileDebugLog('focused color input')
-        //     })
-        //     el.addEventListener('blur', () => {
-        //         this.messageBroadcaster.notify(
-        //             this,
-        //             new Event('colorInputBlurred', {})
-        //         )
-        //         mobileDebugLog('blurred color input')
-        //     })
-        // })
     }
 
     setupFontUserInteractions() {

@@ -419,7 +419,7 @@ export class ColorWheel {
 
         if (hit) {
             event.preventDefault()
-            
+
             this.ringInteracting = true
             this.handleRingInteraction(event)
         }
@@ -538,11 +538,21 @@ export class ColorWheel {
     show() {
         this.element.classList.remove('hidden')
         this.interactionBlock.classList.remove('hidden')
+        
+        this.messageBroadcaster.notify(
+            this,
+            new Event('toolboxDisableKeyboardShortcuts')
+        )
     }
     hide() {
         this.element.classList.add('hidden')
         this.interactionBlock.classList.add('hidden')
         this.palette.deselectCurrentSwatch()
+
+        this.messageBroadcaster.notify(
+            this,
+            new Event('toolboxEnableKeyboardShortcuts')
+        )
     }
 
     addEventListeners() {

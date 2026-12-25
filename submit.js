@@ -1,4 +1,5 @@
 import { confirmChoice } from './confirm.js'
+import { convertOffscreenToBlob, readBlobAsDataURL } from './util.js'
 
 const url = 'https://stio-webhook-server.onrender.com'
 
@@ -134,24 +135,6 @@ async function submitAsync(submissionText, submissionImage) {
     })
 }
 
-function convertToBlobAsync(offscreen) {
-    return new Promise((resolve, reject) => {
-        offscreen.convertToBlob().then((blob) => {
-            resolve(blob)
-        }) 
-    })
-}
-
-function readBlobAsDataURL(blob) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader()
-
-        reader.onload = () => resolve(reader.result)
-        reader.onerror = () => reject(reader.error)
-        reader.readAsDataURL(blob)
-    })
-}
-
 export async function submitSaveStates(slots, submissionText) {
     const offscreen = new OffscreenCanvas(600, 400)
     const ctx = offscreen.getContext('2d')
@@ -179,7 +162,7 @@ export async function submitSaveStates(slots, submissionText) {
 
         ctx.putImageData(new ImageData(new Uint8ClampedArray(data), 600, 400), 0, 0)
 
-        const blob = await convertToBlobAsync(offscreen)
+        const blob = await convertOffscreenToBlob(offscreen)
         const image = await readBlobAsDataURL(blob)
         
         try {

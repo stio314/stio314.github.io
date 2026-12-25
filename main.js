@@ -61,6 +61,9 @@ paint.messageBroadcaster.addReceiver(toolbox.messageReceiver)
 toolbox.messageBroadcaster.addReceiver(paint.messageReceiver)
 toolbox.messageBroadcaster.addReceiver(paint.canvas.inputHandler.messageReceiver)
 
+// SaveHandler -> Toolbox
+paint.saveHandler.messageBroadcaster.addReceiver(toolbox.messageReceiver)
+
 
 paint.setupDefaults({
     tool: PAINT_TOOLS.brush,

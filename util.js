@@ -48,3 +48,31 @@ export function mobileDebugLog(string) {
 }
 // safari ha ha
 export const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent)
+
+export function convertOffscreenToBlob(offscreen) {
+    return new Promise((resolve, reject) => {
+        offscreen.convertToBlob().then((blob) => {
+            resolve(blob)
+        })
+    })
+}
+
+export function readBlobAsDataURL(blob) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader()
+
+        reader.onload = () => resolve(reader.result)
+        reader.onerror = () => reject(reader.error)
+        reader.readAsDataURL(blob)
+    })
+}
+
+export async function convertBlobToImageData(offscreen, blob, raw) {
+    const image = await createImageBitmap(blob)
+    const ctx = offscreen.getContext('2d', { willReadFrequently: true })
+    
+    ctx.drawImage(image, 0, 0)
+    image.close()
+
+    return raw ? ctx.getImageData(0, 0, 600, 400).data : ctx.getImageData(0, 0, 600, 400)
+}

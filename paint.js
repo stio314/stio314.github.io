@@ -3,8 +3,9 @@ import { EventHandler } from './eventhandler.js'
 import { History } from './history.js'
 import { TextInput } from './textinput.js'
 import { Event, MessageBroadcaster, MessageReceiver } from './message.js'
-import { clamp, unlerp } from './util.js'
+import { clamp, convertBlobToImageData, unlerp } from './util.js'
 import { SaveStateHandler } from './savestatehandler.js'
+import { SaveHandler } from './savehandler.js'
 
 // TODO: add eraser, save brush sizes for brush and eraser
 
@@ -134,6 +135,7 @@ export class Paint {
 
     history = new History()
     saveStateHandler = new SaveStateHandler(document.querySelector('.open-save-state-modal'), document.querySelector('.save-state-modal'))
+    saveHandler = new SaveHandler(document.querySelector('.open-save-modal'), document.querySelector('.save-modal'))
     textInput = null
 
     minBrushSize = 1
@@ -594,6 +596,51 @@ export class Paint {
                 new Event('replaceSlotWithCurrentCanvas', { index: event.args.index, data: this.canvas.cloneRawImageData() })
             )
         })
+
+        // --------------------------- save handling
+        this.eventHandler.add('requestNewSaveEntry', () => {
+            this.saveHandler.createNewSaveEntry(this.canvas.canvas, this.saveStateHandler.slots, this.saveStateHandler.activeSlot)
+        })
+        this.eventHandler.add('requestReplaceSaveEntry', (_, event) => {
+            this.saveHandler.replaceSaveEntry(event.args.id, this.canvas.canvas, this.saveStateHandler.slots, this.saveStateHandler.activeSlot)
+        })
+        this.eventHandler.add('requestLoadSaveEntry', async (_, event) => {
+            const saveEntry = event.args.saveEntry
+            if (!saveEntry) {
+                alert('trying to load invalid save entry; cancelling')
+                this.saveHandler.rebuildSaveListDisplay()
+                return
+            }
+
+            const offscreen = new OffscreenCanvas(600, 400)
+
+            // replace current active canvas
+            const canvasData = await convertBlobToImageData(offscreen, saveEntry.canvas, false)
+            this.canvas.updateCanvasFromImageData(canvasData)
+            
+            // replace save state slots
+            const slotsData = await Promise.all(
+                saveEntry.slots.map(async (blob) => await convertBlobToImageData(offscreen, blob, true))
+            )
+
+            this.saveStateHandler.slots = slotsData
+            // rebuild save state slot display
+            this.saveStateHandler.rebuildSlotElements()
+            // set active slot
+            this.saveStateHandler.setActiveSlot(saveEntry.activeSlot)
+            
+            // clear history stack, push current canvas onto it
+            this.messageBroadcaster.notify(
+                this,
+                new Event('clearHistoryStackForSaveStateSlot', { data: this.canvas.cloneRawImageData() })
+            )
+
+            // close modal when done
+            this.messageBroadcaster.notify(
+                this,
+                new Event('closeSaveModal')                
+            )
+        })
     }
 
     constructor(canvas, canvasContainer, canvasTransformContainer, brushCursor) {
@@ -621,6 +668,11 @@ export class Paint {
         this.saveStateHandler.messageBroadcaster.addReceiver(this.messageReceiver)
         // Paint -> SaveStateHandler
         this.messageBroadcaster.addReceiver(this.saveStateHandler.messageReceiver)
+
+        // SaveHandler -> Paint
+        this.saveHandler.messageBroadcaster.addReceiver(this.messageReceiver)
+        // Paint -> SaveHandler
+        this.messageBroadcaster.addReceiver(this.saveHandler.messageReceiver)
 
         // Paint -> History
         this.messageBroadcaster.addReceiver(this.history.messageReceiver)

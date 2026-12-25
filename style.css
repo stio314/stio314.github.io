@@ -113,7 +113,7 @@ main {
     }
 }
 
-.toolbar button, .toolbar input[type='color'], .open-help-modal, .open-save-state-modal, .help-modal button, .color-wheel button, .save-state-modal button {
+.toolbar button, .toolbar input[type='color'], .open-help-modal, .open-save-state-modal, .open-save-modal, .help-modal button, .save-modal button, .color-wheel button, .save-state-modal button {
     width: 35px;
     height: 35px;
 
@@ -749,7 +749,7 @@ canvas {
 }
 
 /* help modal */
-.help-modal, .submission-modal, .submission-multiple-modal {
+.help-modal, .submission-modal, .submission-multiple-modal, .save-modal {
     width: 500px;
     height: 500px;
     padding: 10px;
@@ -805,7 +805,7 @@ canvas {
     }
 }
 
-.open-help-modal, .open-save-state-modal {
+.open-help-modal, .open-save-state-modal, .open-save-modal {
     display: flex;
     place-items: center;
 
@@ -1016,6 +1016,7 @@ kbd {
         --border-size: 2px;
 
         display: block;
+        width: auto;
         height: calc(var(--modal-height) - var(--border-size) * 2);
 
         border: var(--border-size) solid var(--overlay-darkened-color);
@@ -1162,5 +1163,111 @@ kbd {
     &:hover {    
         background: color-mix(in oklab, var(--button-default-color) 50%, #fff 50%);
         border: 1px solid var(--button-default-border);
+    }
+}
+
+.save-modal {
+    width: 100%;
+    height: 100%;
+
+    z-index: 99999999;
+
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+
+    box-sizing: border-box;
+
+    padding: 5px;
+
+    * {
+        box-sizing: border-box;
+    }
+
+    h1, p {
+        text-align: center;
+    }
+
+    *.hidden {
+        display: none;
+    }
+
+    .close-save-modal {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+    }
+}
+
+.save-list {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    overflow-y: scroll;
+
+    width: 60%;
+    height: 100%;
+
+    padding: 5px;
+    gap: 5px;
+
+    scrollbar-width: thin;    
+    scrollbar-color: rgba(255, 255, 255, 0.5) transparent;
+    scrollbar-gutter: stable;
+}
+
+.save-entry {
+    display: flex;    
+    gap: 5px;
+
+    canvas {
+        border: 2px solid var(--overlay-darkened-color);
+        width: 150px;
+    }
+}
+
+.save-new {    
+    border: 1px dotted #fff;
+    padding: 5px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+
+    width: 100%;
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.25);
+    }
+}
+
+.save-entry-section {
+    display: flex;
+
+    &.info {
+        flex-direction: column;
+        justify-content: center;
+
+        flex: 1;
+    }
+}
+
+.save-slots, .save-size {
+    font-size: 0.75rem;
+}
+
+.save-entry-buttons {
+    display: flex;
+    gap: 5px;
+
+    button {
+        flex: 1;
+    }
+
+    .save-entry-delete {
+        flex: 0;
+        min-width: 35px;
     }
 }
