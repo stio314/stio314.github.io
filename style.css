@@ -1205,7 +1205,7 @@ kbd {
     flex-direction: column;
     overflow-y: scroll;
 
-    width: 60%;
+    width: 70%;
     height: 100%;
 
     padding: 5px;
@@ -1245,6 +1245,14 @@ kbd {
 
 .save-entry-section {
     display: flex;
+
+    &.download {
+        align-items: center;    
+        
+        .save-entry-download {
+            height: 100%;
+        }
+    }
 
     &.info {
         flex-direction: column;

@@ -3,6 +3,7 @@ import { EventHandler } from './eventhandler.js'
 import { MessageBroadcaster, MessageReceiver, Event } from './message.js'
 
 import { get, set, update } from 'https://cdn.jsdelivr.net/npm/idb-keyval@6.3.0/+esm'
+import jszip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.2/+esm'
 import { convertOffscreenToBlob } from './util.js'
 
 const saveEntryTemplate = document.querySelector('.save-entry-template').content
@@ -123,6 +124,12 @@ export class SaveHandler {
         element.querySelector('.save-slots').innerText = `${saveEntry.slots.length} save state slot(s)`
         element.querySelector('.save-size').innerText = `~${(saveEntry.totalSize / 1000).toFixed(2)} KB`
 
+        element.querySelector('.save-entry-download').addEventListener('click', () => {
+            confirmChoice(
+                `would you like to download all images from this save in a .zip file?`,
+                () => this.downloadSaveEntry(saveEntry.id)
+            )
+        })
         element.querySelector('.save-entry-replace').addEventListener('click', () => {
             confirmChoice(
                 `would you like to overwrite the selected save with the current session?<br><br><b>this cannot be undone!</b>`,
@@ -245,6 +252,35 @@ export class SaveHandler {
 
         // rebuild list display
         await this.rebuildSaveListDisplay()
+    }
+
+    async downloadSaveEntry(id) {
+        const saveList = await this.getSaveList()
+        const index = saveList.findIndex((saveEntry) => saveEntry.id === id)
+
+        if (index === -1) return alert('trying to download invalid save entry; cancelling')
+
+        const saveEntry = saveList[index]
+        const zip = new jszip()
+
+        saveEntry.slots.forEach((blob, index) => {
+            const extension = blob.type.split('/')[1] || 'png'
+            const filename = `box-save-${index + 1}.${extension}`
+
+            zip.file(filename, blob)
+        })
+
+        const zipBlob = await zip.generateAsync({ type: 'blob' })
+
+        const url = URL.createObjectURL(zipBlob)
+        const link = document.createElement('a')
+
+        link.href = url
+        link.download = `box-save-${saveEntry.date}`
+
+        link.click()
+
+        URL.revokeObjectURL(url)
     }
 
     async openModal() {
