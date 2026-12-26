@@ -17,6 +17,29 @@ function generateId() {
     return (S4() + S4() + '-' + S4() + '-' + S4() + '-' + S4() + '-' + S4() + S4() + S4())
 }
 
+async function requestPersistentStorage() {
+    console.log('requesting persistent storage')
+
+    if (navigator.storage && navigator.storage.persist) {
+        const isPersisted = await navigator.storage.persisted()
+        if (isPersisted) {
+            console.log('already persisted')
+            return true
+        }
+
+        const request = await navigator.storage.persist()
+        if (request) {
+            console.log('persistent storage granted')
+        } else {
+            console.log('persistent storage not granted')
+        }
+
+        return request
+    }
+
+    return false
+}
+
 // BOX_SAVE_LIST will be an array of objects
 /* 
     [
@@ -77,6 +100,7 @@ class SaveEntry {
 
 export class SaveHandler {
     elements = {}
+    requestedPersistentStorage = false
 
     addEventHandlers() {
         this.eventHandler.add('closeSaveModal', () => {
@@ -286,6 +310,11 @@ export class SaveHandler {
     async openModal() {
         await this.rebuildSaveListDisplay()
         this.elements.modal.classList.remove('hidden')
+
+        if (!this.requestedPersistentStorage) {
+            await requestPersistentStorage()
+            this.requestedPersistentStorage = true
+        }
         
         this.messageBroadcaster.notify(
             this,
